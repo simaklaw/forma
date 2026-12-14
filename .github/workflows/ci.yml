@@ -50,7 +50,7 @@ jobs:
           python -m unittest discover -s scripts/tests -v
 
       - name: Refresh generated inventory on the dedicated animation PR branch
-        if: github.ref == 'refs/heads/build/android-smoke-animation-20261109' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'build/android-smoke-animation-20261109')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/build/android-smoke-animation-20261109'
         run: |
           node scripts/report-exercise-animation-inventory.mjs --write
           if [ "$GITHUB_EVENT_NAME" = "push" ] && ! git diff --quiet -- docs/EXERCISE_ANIMATION_INVENTORY.md docs/EXERCISE_ANIMATION_COVERAGE.json; then
