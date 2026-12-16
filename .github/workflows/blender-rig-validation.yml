@@ -1,0 +1,44 @@
+name: Blender rig foundation validation
+
+on:
+  pull_request:
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-rig-validation.yml"
+  push:
+    branches:
+      - "feat/fitpulse-blender-rig-foundation"
+    paths:
+      - "tools/blender/**"
+      - ".github/workflows/blender-rig-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Generate editable Blender scene and preview
+        run: blender --background --python tools/blender/build_fitpulse_rig.py
+      - name: Verify generated outputs
+        run: |
+          test -s fitpulse_rig_foundation.blend
+          test -s fitpulse_rig_foundation.png
+          file fitpulse_rig_foundation.blend fitpulse_rig_foundation.png
+      - name: Upload Blender source scene and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitpulse-blender-rig-foundation
+          path: |
+            fitpulse_rig_foundation.blend
+            fitpulse_rig_foundation.png
+          if-no-files-found: error
+          retention-days: 14
