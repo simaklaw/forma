@@ -1,7 +1,7 @@
 # FitPulse original Blender rig foundation
 # Blender 4.x: blender --background --python tools/blender/build_fitpulse_rig.py
 # Generates an editable .blend scene and a review PNG. Blockout only; not app-approved.
-import bpy, math
+import bpy
 from mathutils import Vector
 
 def mat(name, color, rough=.55):
@@ -15,11 +15,15 @@ SHOE=mat("FP | shoe",(.018,.022,.025),.9)
 
 def bind(o, arm, bone):
     g=o.vertex_groups.new(name=bone); g.add(list(range(len(o.data.vertices))),1,"REPLACE")
-    mod=o.modifiers.new("FitPulse armature","ARMATURE"); mod.object=arm; o.parent=arm
+    mod=o.modifiers.new("FitPulse armature","ARMATURE"); mod.object=arm
+    world=o.matrix_world.copy()
+    o.parent=arm
+    o.matrix_parent_inverse=arm.matrix_world.inverted()
+    o.matrix_world=world
 
-def ball(name, xyz, scale, material, arm, bone):
+def ball(name, xyz, sca, material, arm, bone):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,location=xyz)
-    o=bpy.context.object; o.name=name; o.scale=scale
+    o=bpy.context.object; o.name=name; o.scale=sca
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     o.data.materials.append(material)
     for f in o.data.polygons:f.use_smooth=True
